@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e40af">
+  <title>संपूर्ण ज्ञान | Sampoorna Gyan</title>
+  <style>
+    :root{--bg:#f4f7fb;--card:#fff;--primary:#1e40af;--pale:#eff6ff;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;--accent:#0f766e}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+    body{background:var(--bg);color:var(--text);line-height:1.6}
+    header{background:linear-gradient(135deg,#1e3a8a,#0f766e);color:white;padding:24px 16px;text-align:center}
+    header h1{font-size:1.65rem;margin-bottom:5px} header p{font-size:.92rem;opacity:.95}
+    .container{max-width:1000px;margin:20px auto;padding:0 14px}
+    .toolbar,.controls,.tabs,.actions,.card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .toolbar{justify-content:space-between;margin-bottom:14px}
+    .controls{justify-content:space-between;margin-bottom:18px}
+    .tabs{flex:1}
+    button{cursor:pointer}
+    .tab-btn,.secondary{border:1px solid var(--border);background:white;color:var(--text);padding:8px 12px;border-radius:9px;font-weight:600;font-size:.88rem}
+    .tab-btn{border-radius:999px}
+    .tab-btn.active{background:var(--primary);color:white;border-color:var(--primary)}
+    .secondary{color:var(--primary);border-color:var(--primary)}
+    .secondary:hover{background:var(--pale)}
+    .search{flex:1;min-width:210px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:white;font-size:.95rem}
+    .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:18px;box-shadow:0 2px 8px #00000008}
+    .panel h2{font-size:1.08rem;color:var(--primary);margin-bottom:10px}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:10px}
+    input,select,textarea{width:100%;padding:10px 11px;border:1px solid #d1d5db;border-radius:8px;background:white;font-size:.94rem;color:var(--text)}
+    textarea{min-height:110px;resize:vertical;margin-bottom:10px}
+    .add-btn{background:var(--accent);color:white;border:0;padding:10px 18px;border-radius:8px;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+    .note-card{background:white;border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 2px 8px #00000008;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
+    .badge{display:inline-block;background:var(--pale);color:var(--primary);font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:7px}
+    .note-card h3{font-size:1.06rem;margin-bottom:7px;overflow-wrap:anywhere}
+    .note-card p{font-size:.93rem;color:#374151;white-space:pre-wrap;overflow-wrap:anywhere}
+    .card-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--border);padding-top:9px;font-size:.78rem;color:var(--muted)}
+    .card-actions{justify-content:flex-end}
+    .share-btn,.del-btn{border:0;padding:5px 9px;border-radius:6px;font-size:.78rem;font-weight:600}
+    .share-btn{background:#e0f2fe;color:#0369a1}.del-btn{background:#fee2e2;color:#b91c1c}
+    .empty{color:var(--muted);background:white;border:1px dashed #cbd5e1;padding:18px;border-radius:12px;grid-column:1/-1;text-align:center}
+    .help{font-size:.9rem;color:#374151;padding-left:20px}.help li{margin:6px 0}
+    .status{font-size:.85rem;color:var(--accent);margin-top:8px;min-height:1.3em}
+    @media(max-width:600px){header h1{font-size:1.35rem}.toolbar .actions{width:100%}.toolbar .secondary{flex:1}.controls{align-items:stretch}.tabs{width:100%}.search{width:100%}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 संपूर्ण ज्ञान</h1>
+    <p>Sampoorna Gyan • कक्षा 6–12 • SSC • पुलिस • UPSC • महान व्यक्तित्व</p>
+  </header>
+
+  <main class="container">
+    <section class="toolbar">
+      <div class="actions">
+        <button class="secondary" id="exportBtn">⬇️ नोट्स बैकअप</button>
+        <button class="secondary" id="importBtn">⬆️ बैकअप जोड़ें</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <button class="secondary" id="shareAppBtn">🔗 ऐप शेयर</button>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="tabs" id="tabs">
+        <button class="tab-btn active" data-cat="All">सभी</button>
+        <button class="tab-btn" data-cat="Class 6-12">क्लास 6–12</button>
+        <button class="tab-btn" data-cat="SSC">SSC</button>
+        <button class="tab-btn" data-cat="Police">पुलिस</button>
+        <button class="tab-btn" data-cat="UPSC">UPSC</button>
+        <button class="tab-btn" data-cat="Great People">महान लोग</button>
+        <button class="tab-btn" data-cat="Custom">अन्य</button>
+      </div>
+      <input class="search" id="searchInput" type="search" placeholder="टॉपिक या शब्द खोजें…">
+    </section>
+
+    <section class="panel">
+      <h2>➕ नया नोट / टॉपिक जोड़ें</h2>
+      <div class="form-grid">
+        <select id="catSelect" aria-label="नोट की श्रेणी">
+          <option value="Class 6-12">क्लास 6–12</option>
+          <option value="SSC">SSC</option>
+          <option value="Police">पुलिस</option>
+          <option value="UPSC">UPSC</option>
+          <option value="Great People">महान लोग</option>
+          <option value="Custom">अन्य / मेरा जोड़ा</option>
+        </select>
+        <input id="titleInput" type="text" maxlength="160" placeholder="शीर्षक लिखें">
+      </div>
+      <textarea id="contentInput" placeholder="यहाँ नोट्स, मुख्य बिंदु या जीवनी लिखें…"></textarea>
+      <button class="add-btn" id="addBtn">सेव करें</button>
+      <p class="status" id="status" role="status"></p>
+    </section>
+
+    <section class="grid" id="cardsGrid" aria-live="polite"></section>
+
+    <section class="panel" style="margin-top:22px">
+      <h2>📲 मोबाइल में ऐप की तरह इस्तेमाल करें</h2>
+      <ul class="help">
+        <li>इस HTML फाइल को GitHub Pages पर प्रकाशित करने के बाद उसका लिंक Chrome में खोलें।</li>
+        <li>Chrome के ⋮ मेन्यू में <strong>Add to Home screen</strong> या <strong>Install app</strong> चुनें (विकल्प फोन के अनुसार बदल सकता है)।</li>
+        <li>अपने नोट्स सुरक्षित रखने के लिए समय-समय पर <strong>नोट्स बैकअप</strong> डाउनलोड करें।</li>
+        <li>दूसरे फोन में नोट्स लाने के लिए <strong>बैकअप जोड़ें</strong> से JSON फाइल चुनें।</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "sampoorna_gyan_items_v1";
+    const LEGACY_KEYS = ["gyankosh_app_items_v2", "gyankosh_app_items_v1"];
+    const defaultItems = [
+      {id:"seed-1",category:"Class 6-12",title:"प्रकाश संश्लेषण (Photosynthesis)",content:"हरे पौधे सूर्य के प्रकाश, क्लोरोफिल, जल और कार्बन डाइऑक्साइड की सहायता से भोजन बनाते हैं और ऑक्सीजन छोड़ते हैं।"},
+      {id:"seed-2",category:"SSC",title:"भारतीय संविधान की प्रस्तावना",content:"भारत को सम्पूर्ण प्रभुत्व-संपन्न, समाजवादी, पंथनिरपेक्ष, लोकतंत्रात्मक गणराज्य घोषित करती है। 42वें संविधान संशोधन, 1976 से 'समाजवादी', 'पंथनिरपेक्ष' और 'अखंडता' शब्द जोड़े गए।"},
+      {id:"seed-3",category:"Police",title:"गिरफ्तारी और अनुच्छेद 22",content:"अनुच्छेद 22 गिरफ्तारी और निरोध के संबंध में कुछ संरक्षण देता है। सामान्यतः गिरफ्तार व्यक्ति को गिरफ्तारी के कारण बताए जाने और वकील से परामर्श का अधिकार है; उसे यात्रा समय छोड़कर 24 घंटे के भीतर मजिस्ट्रेट के सामने पेश किया जाना चाहिए।"},
+      {id:"seed-4",category:"UPSC",title:"नीति आयोग (NITI Aayog)",content:"नीति आयोग की स्थापना 1 जनवरी 2015 को हुई। यह सहकारी संघवाद को बढ़ावा देता है। इसके अध्यक्ष प्रधानमंत्री होते हैं।"},
+      {id:"seed-5",category:"Great People",title:"डॉ. बी. आर. आंबेडकर",content:"डॉ. भीमराव आंबेडकर भारतीय संविधान की प्रारूप समिति के अध्यक्ष थे और स्वतंत्र भारत के पहले कानून मंत्री बने।"},
+      {id:"seed-6",category:"Great People",title:"ए. पी. जे. अब्दुल कलाम",content:"डॉ. ए. पी. जे. अब्दुल कलाम भारत के पूर्व राष्ट्रपति और प्रसिद्ध वैज्ञानिक थे। उन्हें 'मिसाइल मैन ऑफ इंडिया' कहा जाता है।"}
+    ];
+
+    const $ = id => document.getElementById(id);
+    let items = loadItems();
+    let activeCat = "All";
+
+    function loadItems(){
+      try {
+        const current = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if(Array.isArray(current)) return current;
+        for(const key of LEGACY_KEYS){
+          const old = JSON.parse(localStorage.getItem(key));
+          if(Array.isArray(old) && old.length){
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(old));
+            return old;
+          }
+        }
+      } catch(error) { console.warn("Saved notes could not be read", error); }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultItems));
+      return [...defaultItems];
+    }
+
+    function saveItems(){
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        $("status").textContent = "नोट्स इस ब्राउज़र में सेव हो गए।";
+      } catch(error) {
+        $("status").textContent = "सेव नहीं हो पाया। जगह खाली करें या नोट्स का बैकअप लें।";
+      }
+    }
+
+    function renderCards(){
+      const q = $("searchInput").value.trim().toLocaleLowerCase("hi");
+      const filtered = items.filter(item => {
+        const categoryMatch = activeCat === "All" || item.category === activeCat;
+        const text = (item.title + " " + item.content).toLocaleLowerCase("hi");
+        return categoryMatch && (!q || text.includes(q));
+      });
+      const grid = $("cardsGrid");
+      grid.replaceChildren();
+      if(!filtered.length){
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "इस श्रेणी या खोज में कोई नोट नहीं मिला। ऊपर से नया नोट जोड़ें।";
+        grid.appendChild(empty);
+        return;
+      }
+      filtered.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "note-card";
+        const body = document.createElement("div");
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = categoryName(item.category);
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+        const content = document.createElement("p");
+        content.textContent = item.content;
+        body.append(badge,title,content);
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+        const saved = document.createElement("span");
+        saved.textContent = "इस डिवाइस में सेव";
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        const share = document.createElement("button");
+        share.className = "share-btn";
+        share.textContent = "शेयर";
+        share.addEventListener("click", () => shareNote(item.id));
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "हटाएँ";
+        del.addEventListener("click", () => deleteItem(item.id));
+        actions.append(share,del);
+        footer.append(saved,actions);
+        card.append(body,footer);
+        grid.appendChild(card);
+      });
+    }
+
+    function categoryName(value){
+      return ({"Class 6-12":"क्लास 6–12","Great People":"महान लोग","Custom":"अन्य"})[value] || value;
+    }
+
+    function deleteItem(id){
+      if(!confirm("क्या आप यह नोट हटाना चाहते हैं?")) return;
+      items = items.filter(item => String(item.id) !== String(id));
+      saveItems();
+      renderCards();
+    }
+
+    async function shareNote(id){
+      const item = items.find(x => String(x.id) === String(id));
+      if(!item) return;
+      const text = `[${categoryName(item.category)}] ${item.title}\n\n${item.content}`;
+      try {
+        if(navigator.share) await navigator.share({title:item.title,text});
+        else { await copyText(text); alert("नोट कॉपी हो गया है। अब WhatsApp में पेस्ट करके भेजें।"); }
+      } catch(error) {
+        if(error.name !== "AbortError") alert("शेयर नहीं हो पाया। कृपया दोबारा कोशिश करें।");
+      }
+    }
+
+    async function copyText(text){
+      if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+      const area = document.createElement("textarea");
+      area.value = text; document.body.appendChild(area); area.select();
+      document.execCommand("copy"); area.remove();
+    }
+
+    $("addBtn").addEventListener("click", () => {
+      const category = $("catSelect").value;
+      const title = $("titleInput").value.trim();
+      const content = $("contentInput").value.trim();
+      if(!title || !content){ alert("कृपया शीर्षक और नोट्स दोनों लिखें।"); return; }
+      items.unshift({id:Date.now().toString(),category,title,content});
+      saveItems();
+      $("titleInput").value = "";
+      $("contentInput").value = "";
+      renderCards();
+    });
+
+    $("searchInput").addEventListener("input",renderCards);
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click",() => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.dataset.cat;
+      renderCards();
+    }));
+
+    $("exportBtn").addEventListener("click",() => {
+      const blob = new Blob([JSON.stringify(items,null,2)],{type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "sampoorna-gyan-backup.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    $("importBtn").addEventListener("click",() => $("importFile").click());
+    $("importFile").addEventListener("change",event => {
+      const file = event.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if(!Array.isArray(imported)) throw new Error("Invalid backup");
+          let added = 0;
+          imported.forEach(note => {
+            if(typeof note.title === "string" && typeof note.content === "string" && note.title.trim() && note.content.trim()){
+              items.unshift({
+                id:Date.now().toString()+"-"+Math.random().toString(36).slice(2),
+                category:["Class 6-12","SSC","Police","UPSC","Great People","Custom"].includes(note.category) ? note.category : "Custom",
+                title:note.title.trim(),content:note.content.trim()
+              });
+              added++;
+            }
+          });
+          saveItems(); renderCards();
+          alert(added ? `${added} नोट्स जोड़ दिए गए।` : "फाइल में जोड़ने योग्य नोट्स नहीं मिले।");
+        } catch(error){ alert("यह सही JSON बैकअप फाइल नहीं है।"); }
+        $("importFile").value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    $("shareAppBtn").addEventListener("click",async() => {
+      const message = "संपूर्ण ज्ञान — कक्षा 6–12, SSC, पुलिस, UPSC और सामान्य ज्ञान के नोट्स वाला ऐप।";
+      try {
+        if(navigator.share) await navigator.share({title:"संपूर्ण ज्ञान",text:message,url:location.href});
+        else { await copyText(`${message}\n${location.href}`); alert("ऐप का लिंक कॉपी हो गया है।"); }
+      } catch(error){ if(error.name !== "AbortError") alert("लिंक शेयर नहीं हो पाया।"); }
+    });
+
+    renderCards();
+  </script>
+</body>
+</html>
